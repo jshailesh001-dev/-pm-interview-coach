@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — PM Interview Coach</title>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%236366f1'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>P</text></svg>">
+  <style>
+    .dashboard-screen {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: var(--space-8) var(--space-6);
+      width: 100%;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      text-align: center;
+    }
+    .stat-value {
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: var(--space-1);
+    }
+    .stat-label {
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+    .breakdown-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+    .breakdown-card h3 {
+      font-size: var(--text-base);
+      font-weight: 600;
+      margin-bottom: var(--space-4);
+    }
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .breakdown-row:last-child { border-bottom: none; }
+    .breakdown-name {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+    .breakdown-count {
+      font-weight: 600;
+      font-size: var(--text-sm);
+    }
+    .bar-fill {
+      height: 6px;
+      background: var(--accent);
+      border-radius: var(--radius-full);
+      margin-top: var(--space-1);
+    }
+    .sessions-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .sessions-table th {
+      text-align: left;
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--border);
+    }
+    .sessions-table td {
+      font-size: var(--text-sm);
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .access-denied {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      text-align: center;
+      gap: var(--space-4);
+    }
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .breakdown-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="navbar-logo">P</div>
+      <span class="navbar-title">PM Interview Coach</span>
+      <span class="badge badge-warning" style="margin-left: var(--space-2)">ADMIN</span>
+    </div>
+    <div class="navbar-actions">
+      <a href="/" class="btn btn-secondary btn-sm">Back to App</a>
+      <button class="btn btn-ghost btn-sm" id="btn-refresh">Refresh</button>
+      <button class="btn btn-ghost btn-sm" id="btn-logout" style="color: var(--error)">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- Access denied state -->
+  <div id="access-denied" class="access-denied" style="display:none">
+    <div style="font-size: var(--text-4xl)">&#128274;</div>
+    <h2>Access Denied</h2>
+    <p style="color: var(--text-secondary)">This dashboard is restricted to admin users.</p>
+    <a href="/" class="btn btn-primary">Go to App</a>
+  </div>
+
+  <!-- Loading state -->
+  <div id="loading" style="display:flex; align-items:center; justify-content:center; min-height:60vh; gap: var(--space-3)">
+    <div class="spinner spinner-lg"></div>
+    <span style="color: var(--text-muted)">Checking access...</span>
+  </div>
+
+  <!-- Dashboard content -->
+  <div id="dashboard-content" class="dashboard-screen" style="display:none">
+    <div style="margin-bottom: var(--space-8)">
+      <h1 style="font-size: var(--text-2xl); font-weight: 700; margin-bottom: var(--space-2)">Dashboard</h1>
+      <p style="color: var(--text-secondary); font-size: var(--text-sm)">Interview analytics and session history</p>
+    </div>
+
+    <!-- Top stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total Interviews</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-completed">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-avg-score">--</div>
+        <div class="stat-label">Avg Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-completion-rate">--</div>
+        <div class="stat-label">Completion Rate</div>
+      </div>
+    </div>
+
+    <!-- Breakdowns -->
+    <div class="breakdown-grid">
+      <div class="breakdown-card">
+        <h3>By Track</h3>
+        <div id="track-breakdown"></div>
+      </div>
+      <div class="breakdown-card">
+        <h3>By Category</h3>
+        <div id="category-breakdown"></div>
+      </div>
+    </div>
+
+    <!-- Recent sessions -->
+    <div class="breakdown-card">
+      <h3>Recent Sessions</h3>
+      <table class="sessions-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Track</th>
+            <th>Categories</th>
+            <th>Score</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="sessions-tbody">
+          <tr>
+            <td colspan="5" style="text-align:center; color: var(--text-muted); padding: var(--space-8)">No sessions yet</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import firebaseConfig from '/js/lib/firebase-config.js';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const TRACK_LABELS = { 'ai-pm': 'AI PM', 'ai-enabled-pm': 'AI-Enabled PM' };
+    const CATEGORY_LABELS = {
+      'product-sense': 'Product Sense', 'execution': 'Execution', 'strategy': 'Strategy',
+      'behavioral': 'Behavioral', 'ai-ml-technical': 'AI/ML Technical', 'ai-tools': 'AI Tools'
+    };
+
+    function scoreColor(score) {
+      if (score >= 4.5) return 'var(--score-excellent)';
+      if (score >= 3.5) return 'var(--score-good)';
+      if (score >= 3) return 'var(--score-borderline)';
+      if (score >= 2) return 'var(--score-poor)';
+      return 'var(--score-fail)';
+    }
+
+    async function loadDashboard(email) {
+      try {
+        const res = await fetch('/api/admin/stats', {
+          headers: { 'x-user-email': email }
+        });
+        if (!res.ok) throw new Error('Access denied');
+        const stats = await res.json();
+
+        document.getElementById('stat-total').textContent = stats.totalInterviews;
+        document.getElementById('stat-completed').textContent = stats.completedInterviews;
+        document.getElementById('stat-avg-score').textContent =
+          stats.completedInterviews > 0 ? stats.avgScore.toFixed(1) : '--';
+        document.getElementById('stat-completion-rate').textContent =
+          stats.totalInterviews > 0
+            ? Math.round((stats.completedInterviews / stats.totalInterviews) * 100) + '%'
+            : '--';
+
+        // Track breakdown
+        const trackDiv = document.getElementById('track-breakdown');
+        const maxTrack = Math.max(...Object.values(stats.trackBreakdown), 1);
+        trackDiv.innerHTML = Object.entries(stats.trackBreakdown).map(([track, count]) => `
+          <div class="breakdown-row">
+            <span class="breakdown-name">${TRACK_LABELS[track] || track}</span>
+            <span class="breakdown-count">${count}</span>
+          </div>
+          <div class="bar-fill" style="width: ${(count / maxTrack) * 100}%"></div>
+        `).join('') || '<div style="color:var(--text-muted); font-size:var(--text-sm)">No data yet</div>';
+
+        // Category breakdown
+        const catDiv = document.getElementById('category-breakdown');
+        const maxCat = Math.max(...Object.values(stats.categoryBreakdown), 1);
+        catDiv.innerHTML = Object.entries(stats.categoryBreakdown).map(([cat, count]) => `
+          <div class="breakdown-row">
+            <span class="breakdown-name">${CATEGORY_LABELS[cat] || cat}</span>
+            <span class="breakdown-count">${count}</span>
+          </div>
+          <div class="bar-fill" style="width: ${(count / maxCat) * 100}%"></div>
+        `).join('') || '<div style="color:var(--text-muted); font-size:var(--text-sm)">No data yet</div>';
+
+        // Recent sessions
+        const tbody = document.getElementById('sessions-tbody');
+        if (stats.recentSessions.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: var(--space-8)">No sessions yet</td></tr>';
+        } else {
+          tbody.innerHTML = stats.recentSessions.map(s => {
+            const time = new Date(s.timestamp).toLocaleString();
+            const cats = (s.categories || []).map(c => CATEGORY_LABELS[c] || c).join(', ');
+            const scoreHtml = s.score !== null
+              ? `<span style="color: ${scoreColor(s.score)}; font-weight: 600">${s.score}</span>`
+              : '<span style="color: var(--text-muted)">--</span>';
+            return `<tr>
+              <td>${time}</td>
+              <td>${TRACK_LABELS[s.track] || s.track}</td>
+              <td>${cats}</td>
+              <td>${scoreHtml}</td>
+              <td><span class="badge ${s.label === 'Strong Hire' ? 'badge-success' : s.label === 'Lean Hire' ? 'badge-accent' : s.label === 'Borderline' ? 'badge-warning' : 'badge-error'}">${s.label}</span></td>
+            </tr>`;
+          }).join('');
+        }
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('dashboard-content').style.display = 'block';
+      } catch (err) {
+        console.error('Dashboard load error:', err);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('access-denied').style.display = 'flex';
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = '/';
+        return;
+      }
+
+      // Check admin access
+      const checkRes = await fetch('/api/admin/check', {
+        headers: { 'x-user-email': user.email }
+      });
+      const { isAdmin } = await checkRes.json();
+
+      if (!isAdmin) {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('access-denied').style.display = 'flex';
+        return;
+      }
+
+      loadDashboard(user.email);
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await signOut(auth);
+      window.location.href = '/';
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', () => {
+      const user = auth.currentUser;
+      if (user) loadDashboard(user.email);
+    });
+  </script>
+</body>
+</html>

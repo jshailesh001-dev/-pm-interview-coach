@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM Interview Coach — AI-Powered Mock Interviews</title>
+
+  <!-- Import map for 3D avatar -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js/+esm",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+      "talkinghead": "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.7/modules/talkinghead.mjs"
+    }
+  }
+  </script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/layout.css">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%236366f1'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>P</text></svg>">
+</head>
+<body>
+
+  <!-- ============================================
+       Screen 1: Auth (Login / Sign Up)
+       ============================================ -->
+  <section id="screen-auth" class="auth-screen screen active">
+    <div class="auth-container">
+      <div class="auth-header">
+        <div class="auth-logo">P</div>
+        <h1 class="auth-title">PM Interview Coach</h1>
+        <p class="auth-subtitle">AI-powered mock interviews with a 3D avatar interviewer</p>
+      </div>
+
+      <div class="auth-card">
+        <!-- Login form (default) -->
+        <div id="auth-login" class="auth-form">
+          <div class="input-group">
+            <label class="input-label" for="login-email">Email</label>
+            <input class="input" type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="login-password">Password</label>
+            <input class="input" type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-login" style="width:100%">Sign In</button>
+
+          <div class="divider">or</div>
+
+          <button class="btn btn-google btn-lg" id="btn-google-login" style="width:100%">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+        </div>
+
+        <!-- Sign up form (hidden by default) -->
+        <div id="auth-signup" class="auth-form" style="display:none">
+          <div class="input-group">
+            <label class="input-label" for="signup-name">Full Name</label>
+            <input class="input" type="text" id="signup-name" placeholder="Shailesh Patra" autocomplete="name">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="signup-email">Email</label>
+            <input class="input" type="email" id="signup-email" placeholder="you@example.com" autocomplete="email">
+          </div>
+          <div class="input-group">
+            <label class="input-label" for="signup-password">Password</label>
+            <input class="input" type="password" id="signup-password" placeholder="Min 6 characters" autocomplete="new-password">
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-signup" style="width:100%">Create Account</button>
+
+          <div class="divider">or</div>
+
+          <button class="btn btn-google btn-lg" id="btn-google-signup" style="width:100%">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-footer">
+        <span id="auth-toggle-text">Don't have an account?</span>
+        <a href="#" id="auth-toggle-link">Sign up</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       Screen 2: Setup (Resume Upload + Config)
+       ============================================ -->
+  <section id="screen-setup" class="screen">
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <div class="navbar-logo">P</div>
+        <span class="navbar-title">PM Interview Coach</span>
+      </div>
+      <div class="navbar-actions">
+        <a href="/dashboard.html" class="btn btn-ghost btn-sm" id="btn-dashboard" style="display:none">Dashboard</a>
+        <div class="navbar-user">
+          <div class="navbar-avatar" id="navbar-avatar-initials">SP</div>
+          <span id="navbar-user-name">Shailesh</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-logout">Sign Out</button>
+      </div>
+    </nav>
+
+    <div class="setup-screen">
+      <div class="setup-header">
+        <h1>Set Up Your Interview</h1>
+        <p>Upload your resume and choose your interview type to get started.</p>
+      </div>
+
+      <!-- Past interviews (loaded from Firestore) -->
+      <div id="past-interviews" class="past-interviews-section" style="display:none">
+        <div class="past-interviews-header" id="past-interviews-toggle" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding: var(--space-3) 0;">
+          <div style="display:flex; align-items:center; gap: var(--space-2)">
+            <span style="font-size: var(--text-sm); font-weight: 600; color: var(--text-primary)">Past Interviews</span>
+            <span class="badge badge-accent" id="past-interviews-count" style="font-size:10px">0</span>
+          </div>
+          <span id="past-interviews-arrow" style="font-size:12px; color: var(--text-muted); transition: transform 0.2s">&#9660;</span>
+        </div>
+        <div id="past-interviews-list" style="display:none; margin-bottom: var(--space-4)">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Step indicators -->
+      <div class="setup-steps">
+        <div class="setup-step active" id="step-1-indicator">
+          <span class="setup-step-number">1</span>
+          <span>Resume & JD</span>
+        </div>
+        <div class="setup-step" id="step-2-indicator">
+          <span class="setup-step-number">2</span>
+          <span>Interview Track</span>
+        </div>
+        <div class="setup-step" id="step-3-indicator">
+          <span class="setup-step-number">3</span>
+          <span>Category</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Resume + JD -->
+      <div id="setup-step-1" class="setup-section">
+        <h2 class="setup-section-title">Upload Your Resume</h2>
+        <div class="upload-zone" id="resume-upload-zone">
+          <div class="upload-zone-icon">&#128196;</div>
+          <p class="upload-zone-text"><strong>Click to upload</strong> or drag and drop</p>
+          <p class="upload-zone-text" style="margin-top:4px; font-size: var(--text-xs); color: var(--text-muted)">PDF only, max 5MB</p>
+          <input type="file" id="resume-file-input" accept=".pdf" style="display:none">
+        </div>
+        <div id="resume-uploaded-info" style="display:none; margin-top: var(--space-3)">
+          <div class="card" style="padding: var(--space-3) var(--space-4); display: flex; align-items: center; justify-content: space-between;">
+            <div style="display:flex; align-items:center; gap: var(--space-2)">
+              <span style="color: var(--success)">&#10003;</span>
+              <span id="resume-file-name" style="font-size: var(--text-sm)">resume.pdf</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-remove-resume" style="color: var(--error)">Remove</button>
+          </div>
+        </div>
+
+        <!-- Resume analysis result -->
+        <div id="resume-analysis" style="display:none; margin-top: var(--space-4)">
+          <div class="card" style="padding: var(--space-4) var(--space-5); border-color: var(--accent); border-width: 1px;">
+            <div style="display:flex; align-items:center; gap: var(--space-2); margin-bottom: var(--space-3)">
+              <span style="font-size: var(--text-lg)">&#9889;</span>
+              <span style="font-weight: 600; font-size: var(--text-sm)">Resume Analysis</span>
+              <span class="badge badge-accent" id="analysis-confidence">HIGH</span>
+            </div>
+            <div id="analysis-track-suggestion" style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-3)"></div>
+            <div id="analysis-skills" style="display: flex; flex-wrap: wrap; gap: var(--space-2)"></div>
+          </div>
+        </div>
+        <div id="resume-analyzing" style="display:none; margin-top: var(--space-4)">
+          <div class="card" style="padding: var(--space-4) var(--space-5); display: flex; align-items: center; gap: var(--space-3)">
+            <div class="spinner"></div>
+            <span style="font-size: var(--text-sm); color: var(--text-secondary)">Analyzing your resume...</span>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-6)">
+          <h2 class="setup-section-title">Job Description <span class="badge badge-accent" style="font-size:10px; vertical-align:middle">Optional</span></h2>
+          <textarea class="input" id="jd-text" placeholder="Paste the job description here for personalized interview questions..." rows="4" style="width:100%"></textarea>
+        </div>
+
+        <div style="margin-top: var(--space-6); display: flex; justify-content: flex-end">
+          <button class="btn btn-primary" id="btn-step1-next">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Interview Track -->
+      <div id="setup-step-2" class="setup-section" style="display:none">
+        <h2 class="setup-section-title">Choose Your Track</h2>
+        <div class="interview-grid">
+          <div class="interview-card" data-track="ai-pm">
+            <div class="interview-card-icon">&#129302;</div>
+            <div class="interview-card-title">AI Product Manager</div>
+            <div class="interview-card-desc">Own AI/ML product strategy, roadmap, and GTM. Covers model selection, data strategy, and AI ethics.</div>
+          </div>
+          <div class="interview-card" data-track="ai-enabled-pm">
+            <div class="interview-card-icon">&#9889;</div>
+            <div class="interview-card-title">AI-Enabled PM</div>
+            <div class="interview-card-desc">Traditional PM who leverages AI tools in their workflow. Covers research, prioritization, and building with AI.</div>
+          </div>
+        </div>
+
+        <div style="margin-top: var(--space-6); display: flex; justify-content: space-between">
+          <button class="btn btn-secondary" id="btn-step2-back">Back</button>
+          <button class="btn btn-primary" id="btn-step2-next" disabled>Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Category -->
+      <div id="setup-step-3" class="setup-section" style="display:none">
+        <h2 class="setup-section-title">Choose Interview Categories <span class="badge badge-accent" id="category-count" style="display:none; font-size:10px; vertical-align:middle"></span></h2>
+        <p style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: var(--space-4)">Select one or more categories to practice</p>
+        <div class="interview-grid" id="category-grid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div style="margin-top: var(--space-6); display: flex; justify-content: space-between">
+          <button class="btn btn-secondary" id="btn-step3-back">Back</button>
+          <button class="btn btn-primary btn-lg" id="btn-start-interview" disabled>
+            Start Interview
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       Screen 3: Interview (Avatar + Conversation)
+       ============================================ -->
+  <section id="screen-interview" class="screen">
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <div class="navbar-logo">P</div>
+        <span class="navbar-title">PM Interview Coach</span>
+      </div>
+      <div class="navbar-actions">
+        <div class="interview-timer">
+          <span class="dot"></span>
+          <span id="timer-display">00:00</span>
+        </div>
+        <div class="interview-question-counter">
+          <span class="badge badge-accent" id="question-counter">Q1 / 3</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-end-interview" style="color: var(--error)">End Interview</button>
+      </div>
+    </nav>
+
+    <div class="interview-main">
+      <!-- Avatar section -->
+      <div class="interview-avatar-section">
+        <div class="avatar-container" id="avatar-container">
+          <!-- TalkingHead canvas renders here -->
+          <div id="avatar-loading" style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap: var(--space-3)">
+            <div class="spinner spinner-lg"></div>
+            <span style="font-size: var(--text-sm); color: var(--text-muted)">Loading interviewer...</span>
+          </div>
+        </div>
+
+        <!-- Camera preview (picture-in-picture, bottom-right of avatar) -->
+        <div id="camera-preview" class="camera-preview" style="display:none">
+          <video id="camera-video" autoplay muted playsinline></video>
+          <div class="camera-preview-label">You</div>
+        </div>
+
+        <!-- Subtitle area -->
+        <div id="subtitle-bar" style="text-align:center; padding: var(--space-2) var(--space-4); font-size: var(--text-sm); color: var(--text-secondary); min-height: 40px;">
+          <!-- Current speech subtitle -->
+        </div>
+
+        <!-- Mic + Camera controls -->
+        <div class="interview-controls">
+          <button class="camera-btn" id="btn-camera" title="Toggle camera">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 7l-7 5 7 5V7z"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+          </button>
+          <button class="mic-btn" id="btn-mic" title="Push to talk">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+          <span style="font-size: var(--text-xs); color: var(--text-muted)" id="mic-status">Click to speak</span>
+        </div>
+      </div>
+
+      <!-- Sidebar: transcript -->
+      <div class="interview-sidebar">
+        <div class="card" style="flex:1; display:flex; flex-direction:column">
+          <div class="card-header">
+            <span class="card-title" style="font-size: var(--text-sm)">Transcript</span>
+            <span class="badge badge-accent" id="transcript-badge">Live</span>
+          </div>
+          <div class="transcript-area" id="transcript-area" style="flex:1">
+            <!-- Transcript bubbles appended here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       Screen 4: Scorecard + Feedback
+       ============================================ -->
+  <section id="screen-scorecard" class="screen">
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <div class="navbar-logo">P</div>
+        <span class="navbar-title">PM Interview Coach</span>
+      </div>
+      <div class="navbar-actions">
+        <button class="btn btn-secondary btn-sm" id="btn-new-interview">New Interview</button>
+        <button class="btn btn-ghost btn-sm" id="btn-scorecard-logout">Sign Out</button>
+      </div>
+    </nav>
+
+    <div class="scorecard-screen">
+      <div class="scorecard-header">
+        <h1>Interview Complete</h1>
+        <p style="color: var(--text-secondary); font-size: var(--text-sm)" id="scorecard-meta">AI Product Manager — Product Sense</p>
+      </div>
+
+      <!-- Overall score -->
+      <div class="scorecard-overall">
+        <div class="score-circle" id="overall-score-circle">
+          <span id="overall-score-value">3.5</span>
+        </div>
+        <div class="scorecard-overall-label" id="overall-score-label">Lean Hire</div>
+        <p style="font-size: var(--text-sm); color: var(--text-secondary); text-align: center; max-width: 500px" id="overall-feedback">
+          <!-- Overall feedback text -->
+        </p>
+      </div>
+
+      <!-- Dimension scores -->
+      <div class="scorecard-dimensions" id="dimension-cards">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Strengths -->
+      <div class="scorecard-section">
+        <h3 style="color: var(--success)">&#10003; Strengths</h3>
+        <ul class="scorecard-list" id="strengths-list">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <!-- Improvements -->
+      <div class="scorecard-section">
+        <h3 style="color: var(--warning)">&#9888; Areas for Improvement</h3>
+        <div id="improvements-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Next Steps -->
+      <div class="scorecard-section" id="next-steps-section" style="display:none">
+        <h3 style="color: var(--info)">&#127919; Practice Next</h3>
+        <ul class="scorecard-list" id="next-steps-list">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <!-- Feedback form -->
+      <div class="feedback-section">
+        <h3>How was your experience?</h3>
+        <div style="margin-bottom: var(--space-4)">
+          <p style="font-size: var(--text-sm); color: var(--text-secondary); margin-bottom: var(--space-2)">Rate this interview</p>
+          <div class="star-rating" id="feedback-stars">
+            <svg class="star" data-value="1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star" data-value="2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star" data-value="3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star" data-value="4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <svg class="star" data-value="5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+        </div>
+        <div class="input-group" style="margin-bottom: var(--space-4)">
+          <label class="input-label">What went well?</label>
+          <textarea class="input" id="feedback-positive" rows="2" placeholder="The follow-up questions were challenging..."></textarea>
+        </div>
+        <div class="input-group" style="margin-bottom: var(--space-4)">
+          <label class="input-label">What could be better?</label>
+          <textarea class="input" id="feedback-negative" rows="2" placeholder="I'd like more time to think before follow-ups..."></textarea>
+        </div>
+        <button class="btn btn-primary" id="btn-submit-feedback">Submit Feedback</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       App Script
+       ============================================ -->
+  <script type="module" src="/js/app.js"></script>
+
+</body>
+</html>
